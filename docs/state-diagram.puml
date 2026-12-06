@@ -1,0 +1,35 @@
+@startuml
+[*] --> PENDING : Создание сдачи
+
+state PENDING
+state ACCEPTED
+state REJECTED
+
+PENDING --> ACCEPTED : Преподаватель нажимает "Принять"
+PENDING --> REJECTED : Преподаватель нажимает "Отклонить"\n+ вводит комментарий
+
+REJECTED --> PENDING : Студент загружает новую версию\n(version++)
+
+ACCEPTED --> [*]
+
+note right of PENDING
+  Начальное состояние
+  при создании сдачи.
+  Сдача ожидает проверки.
+end note
+
+note right of REJECTED
+  Сдача отклонена.
+  Обязателен комментарий преподавателя.
+  При переходе обратно
+  версия инкрементируется.
+end note
+
+note right of ACCEPTED
+  Терминальное состояние.
+  Сдача принята преподавателем.
+  Нет дальнейших переходов.
+end note
+
+@enduml
+

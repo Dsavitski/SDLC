@@ -3,6 +3,10 @@ out/
 !**/src/main/**/out/
 !**/src/test/**/out/
 .kotlin
+*.iml
+.idea/
+*.ipr
+*.iws
 
 ### Eclipse ###
 .apt_generated
@@ -26,8 +30,19 @@ bin/
 ### VS Code ###
 .vscode/
 
-### Mac OS ###
-.DS_Store
+### Gradle ###
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
 
-*.iml
-.idea/
+### Java ###
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+### OS ###
+.DS_Store
+Thumbs.db
+
+### Logs ###
+*.log

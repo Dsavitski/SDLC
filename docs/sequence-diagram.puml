@@ -1,0 +1,112 @@
+@startuml
+title Сценарий 1: Загрузка отчёта студентом (успешный)
+
+actor Студент
+participant "WebUI\n(Контроллер)" as WebUI
+participant "SubmissionService\n(Бизнес-логика)" as Service
+participant "FileStorageService\n(Валидация)" as Storage
+participant "SubmissionRepository\n(Данные)" as Repo
+database "PostgreSQL" as DB
+
+Студент -> WebUI : POST /api/submissions\n(файл, labId)
+WebUI -> Storage : validateFile(file)
+Storage --> WebUI : true (файл валиден)
+WebUI -> Service : submitReport(file, labId, studentId)
+Service -> Storage : saveFile(file)
+Storage --> Service : filePath
+Service -> Repo : save(submission)
+Repo -> DB : INSERT INTO submissions
+DB --> Repo : success
+Repo --> Service : submission
+Service --> WebUI : SubmissionResponse
+WebUI --> Студент : 201 Created\n"Сдача создана"
+
+@enduml
+
+@startuml
+title Сценарий 2: Загрузка отчёта студентом (ошибка валидации)
+
+actor Студент
+participant "WebUI\n(Контроллер)" as WebUI
+participant "FileStorageService\n(Валидация)" as Storage
+
+Студент -> WebUI : POST /api/submissions\n(файл, labId)
+WebUI -> Storage : validateFile(file)
+
+alt Неверный формат файла
+  Storage --> WebUI : false (не PDF/DOCX)
+  WebUI --> Студент : 400 Bad Request\n"Разрешены только PDF и DOCX"
+else Превышен размер файла
+  Storage --> WebUI : false (>10 МБ)
+  WebUI --> Студент : 400 Bad Request\n"Размер файла не должен превышать 10 МБ"
+end
+
+@enduml
+
+@startuml
+title Сценарий 3: Проверка сдачи преподавателем
+
+actor Преподаватель
+participant "WebUI\n(Контроллер)" as WebUI
+participant "SubmissionService\n(Бизнес-логика)" as Service
+participant "SubmissionRepository\n(Данные)" as Repo
+database "PostgreSQL" as DB
+
+Преподаватель -> WebUI : GET /api/submissions/{id}
+WebUI -> Repo : findById(id)
+Repo -> DB : SELECT FROM submissions
+DB --> Repo : submission
+Repo --> WebUI : submission
+WebUI --> Преподаватель : 200 OK\n(файл отчёта, студент, версия)
+
+alt Преподаватель принимает сдачу
+  Преподаватель -> WebUI : PUT /api/submissions/{id}/accept
+  WebUI -> Service : acceptSubmission(id)
+  Service -> Repo : updateStatus(id, ACCEPTED)
+  Repo -> DB : UPDATE submissions SET status='ACCEPTED'
+  DB --> Repo : success
+  Repo --> Service : updated submission
+  Service --> WebUI : SubmissionResponse
+  WebUI --> Преподаватель : 200 OK\n"Сдача принята"
+else Преподаватель отклоняет сдачу
+  Преподаватель -> WebUI : PUT /api/submissions/{id}/reject\n(с комментарием)
+  WebUI -> Service : rejectWithComment(id, comment)
+  Service -> Repo : updateStatus(id, REJECTED, comment)
+  Repo -> DB : UPDATE submissions SET status='REJECTED', comment=...
+      DB --> Repo : success
+  Repo --> Service : updated submission
+  Service --> WebUI : SubmissionResponse
+  WebUI --> Преподаватель : 200 OK\n"Сдача отклонена"
+end
+
+@enduml
+
+@startuml
+title Сценарий 4: Создание лабораторной работы
+
+actor Преподаватель
+participant "WebUI\n(Контроллер)" as WebUI
+participant "LabService\n(Бизнес-логика)" as Service
+participant "LabRepository\n(Данные)" as Repo
+participant "DeadlineIndicator\n(Индикация)" as Indicator
+database "PostgreSQL" as DB
+
+Преподаватель -> WebUI : POST /api/labs\n(название, описание, дедлайн)
+WebUI -> Service : createLab(title, description, deadline)
+Service -> Service : validateLabData()
+
+alt Данные невалидны
+  Service --> WebUI : ValidationError\n(пустое название / дедлайн в прошлом)
+  WebUI --> Преподаватель : 400 Bad Request
+else Данные валидны
+  Service -> Repo : save(lab)
+  Repo -> DB : INSERT INTO labs
+  DB --> Repo : lab
+  Repo --> Service : savedLab
+  Service -> Indicator : getColorStatus(deadline)
+  Indicator --> Service : color (GREEN/YELLOW/RED/GREY)
+  Service --> WebUI : LabResponse (с цветом дедлайна)
+  WebUI --> Преподаватель : 201 Created\n"ЛР создана"
+end
+
+@enduml
