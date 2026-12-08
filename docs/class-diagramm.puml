@@ -1,0 +1,163 @@
+@startuml
+title Диаграмма классов системы LabTracker
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "com.labtracker.entity" {
+  class Lab {
+    - id: Long
+    - title: String
+    - description: String
+    - deadline: LocalDateTime
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+    + getId(): Long
+    + getTitle(): String
+    + setTitle(title: String): void
+    + getDescription(): String
+    + setDescription(description: String): void
+    + getDeadline(): LocalDateTime
+    + setDeadline(deadline: LocalDateTime): void
+  }
+
+  class Submission {
+    - id: Long
+    - version: Integer
+    - status: SubmissionStatus
+    - reportPath: String
+    - comment: String
+    - submittedAt: LocalDateTime
+    - checkedAt: LocalDateTime
+    + getId(): Long
+    + getVersion(): Integer
+    + getStatus(): SubmissionStatus
+    + setStatus(status: SubmissionStatus): void
+    + getReportPath(): String
+    + setReportPath(reportPath: String): void
+    + getComment(): String
+    + setComment(comment: String): void
+  }
+
+  class User {
+    - id: Long
+    - name: String
+    - email: String
+    - role: UserRole
+    - isBlocked: Boolean
+    + getId(): Long
+    + getName(): String
+    + setName(name: String): void
+    + getEmail(): String
+    + setEmail(email: String): void
+    + getRole(): UserRole
+    + setRole(role: UserRole): void
+  }
+}
+
+package "com.labtracker.enums" {
+  enum SubmissionStatus {
+    PENDING
+    ACCEPTED
+    REJECTED
+  }
+
+  enum UserRole {
+    STUDENT
+    TEACHER
+  }
+}
+
+package "com.labtracker.dto" {
+  class LabDto {
+    - title: String
+    - description: String
+    - deadline: LocalDateTime
+    + getTitle(): String
+    + setTitle(title: String): void
+    + getDescription(): String
+    + setDescription(description: String): void
+    + getDeadline(): LocalDateTime
+    + setDeadline(deadline: LocalDateTime): void
+  }
+
+  class SubmissionDto {
+    - labId: Long
+    - report: MultipartFile
+    + getLabId(): Long
+    + setLabId(labId: Long): void
+    + getReport(): MultipartFile
+    + setReport(report: MultipartFile): void
+  }
+}
+
+package "com.labtracker.repository" {
+  interface LabRepository {
+    + findById(id: Long): Optional<Lab>
+    + findAll(): List<Lab>
+    + save(lab: Lab): Lab
+    + deleteById(id: Long): void
+  }
+
+  interface SubmissionRepository {
+    + findById(id: Long): Optional<Submission>
+    + findByLabId(labId: Long): List<Submission>
+    + save(submission: Submission): Submission
+  }
+}
+
+package "com.labtracker.service" {
+  class LabService {
+    - labRepository: LabRepository
+    + createLab(dto: LabDto): Lab
+    + getLabById(id: Long): Lab
+    + getAllLabs(): List<Lab>
+    + updateLab(id: Long, dto: LabDto): Lab
+    + deleteLab(id: Long): void
+  }
+
+  class SubmissionService {
+    - submissionRepository: SubmissionRepository
+    - fileStorageService: FileStorageService
+    + submitReport(dto: SubmissionDto, studentId: Long): Submission
+    + acceptSubmission(id: Long): Submission
+    + rejectSubmission(id: Long, comment: String): Submission
+  }
+
+  class FileStorageService {
+    + validateFile(file: MultipartFile): boolean
+    + saveFile(file: MultipartFile): String
+  }
+}
+
+package "com.labtracker.controller" {
+  class LabController {
+    - labService: LabService
+    + createLab(@RequestBody dto: LabDto): ResponseEntity<LabDto>
+    + getLab(@PathVariable id: Long): ResponseEntity<LabDto>
+    + getAllLabs(): ResponseEntity<List<LabDto>>
+    + updateLab(@PathVariable id: Long, @RequestBody dto: LabDto): ResponseEntity<LabDto>
+    + deleteLab(@PathVariable id: Long): ResponseEntity<Void>
+  }
+
+  class SubmissionController {
+    - submissionService: SubmissionService
+    + submitReport(@RequestParam file: MultipartFile, @RequestParam labId: Long): ResponseEntity<SubmissionDto>
+    + acceptSubmission(@PathVariable id: Long): ResponseEntity<SubmissionDto>
+    + rejectSubmission(@PathVariable id: Long, @RequestParam comment: String): ResponseEntity<SubmissionDto>
+  }
+}
+
+Lab "1" --> "0..*" Submission : содержит
+User "1" --> "0..*" Submission : загружает
+
+LabController --> LabService : использует
+SubmissionController --> SubmissionService : использует
+LabService --> LabRepository : использует
+SubmissionService --> SubmissionRepository : использует
+SubmissionService --> FileStorageService : использует
+
+LabDto ..> Lab : преобразуется в
+SubmissionDto ..> Submission : преобразуется в
+
+@enduml

@@ -1,0 +1,93 @@
+@startuml
+title Диаграмма развёртывания LabTracker
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+' Устройство - сервер
+node "«device»\nServer (Linux)" as Server {
+
+  ' Execution Environment - Nginx
+  node "«executionEnvironment»\nNginx" as Nginx {
+    file "nginx.conf" as NginxConf
+  }
+
+  ' Execution Environment - JVM
+  node "«executionEnvironment»\nJVM (Java 17)" as JVM {
+
+    ' Артефакт - Spring Boot приложение
+    artifact "labtracker.jar" as LabTrackerJar {
+
+      ' Внутренняя структура JAR
+      folder "BOOT-INF" {
+
+        folder "lib" {
+          file "spring-boot-starter-web.jar" as SpringWeb
+          file "spring-boot-starter-data-jpa.jar" as SpringJPA
+          file "spring-boot-starter-validation.jar" as SpringValidation
+          file "postgresql-42.7.0.jar" as PostgresDriver
+          file "hibernate-core.jar" as Hibernate
+        }
+
+        file "application.properties" as AppConfig
+      }
+    }
+  }
+
+  ' Execution Environment - PostgreSQL
+  node "«executionEnvironment»\nPostgreSQL" as PostgreSQL {
+    database "labtracker_db" as LabTrackerDB
+  }
+
+  ' Файловое хранилище
+  folder "/var/labtracker/uploads" as FileStorage {
+    folder "reports" as ReportsFolder
+  }
+}
+
+' Связи между элементами
+Nginx --> JVM : HTTP (localhost:8080)
+JVM --> PostgreSQL : JDBC (TCP 5432)
+JVM --> FileStorage : Local FS
+
+' Манифестации компонентов
+SpringJPA ..> LabTrackerDB : «manifest»
+SpringWeb ..> LabTrackerDB : «manifest»
+PostgresDriver ..> LabTrackerDB : «manifest»
+
+' Внешние компоненты
+component "LabController" as LabController
+component "SubmissionService" as SubmissionService
+component "FileStorageService" as FileStorageService
+
+interface "IRestAPI" as IRestAPI
+interface "ISubmissionService" as ISubmissionService
+interface "IFileStorage" as IFileStorage
+
+LabController -down-> IRestAPI
+SubmissionService -down-> ISubmissionService
+FileStorageService -down-> IFileStorage
+
+SpringWeb ..> IRestAPI : «manifest»
+SpringJPA ..> ISubmissionService : «manifest»
+SpringWeb ..> IFileStorage : «manifest»
+
+note right of LabTrackerJar
+  Spring Boot 3.2.0
+  Java 17
+  REST API приложение
+end note
+
+note bottom of PostgreSQL
+  PostgreSQL 15+
+  База данных labtracker_db
+  Таблицы: labs, submissions, users
+end note
+
+note right of FileStorage
+  Локальное файловое хранилище
+  для загруженных отчётов
+  студентов (PDF/DOCX)
+end note
+
+@enduml

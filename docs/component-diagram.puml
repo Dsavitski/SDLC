@@ -1,0 +1,85 @@
+@startuml
+title Диаграмма компонентов LabTracker
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+actor "Web UI\n(HTTPS)" as WebUI
+
+package "«subsystem»\nLabTracker" {
+
+  component "Web\n(Rest API)" as Web
+
+  interface "ILabService" as ILabService
+  interface "ISubmissionService" as ISubmissionService
+  interface "IFileStorage" as IFileStorage
+  interface "IDeadlineIndicator" as IDeadlineIndicator
+
+  component "LabService\n(Spring Service)" as LabService
+  component "SubmissionService\n(Spring Service)" as SubmissionService
+  component "FileStorageService\n(Spring Service)" as FileStorageService
+  component "DeadlineIndicator\n(Spring Component)" as DeadlineIndicator
+
+  interface "ILabRepository" as ILabRepository
+  interface "ISubmissionRepository" as ISubmissionRepository
+
+  component "LabRepository\n(Spring Data JPA)" as LabRepository
+  component "SubmissionRepository\n(Spring Data JPA)" as SubmissionRepository
+  component "UserRepository\n(Spring Data JPA)" as UserRepository
+
+  component "Persistence\n(Spring Data JPA)" as Persistence
+
+  Web ..> ILabService
+  Web ..> ISubmissionService
+  Web ..> IFileStorage
+  Web ..> IDeadlineIndicator
+
+  ILabService -- LabService
+  ISubmissionService -- SubmissionService
+  IFileStorage -- FileStorageService
+  IDeadlineIndicator -- DeadlineIndicator
+
+  LabService ..> ILabRepository
+  SubmissionService ..> ISubmissionRepository
+  SubmissionService ..> IFileStorage
+
+  ILabRepository -- LabRepository
+  ISubmissionRepository -- SubmissionRepository
+
+  LabRepository ..> Persistence
+  SubmissionRepository ..> Persistence
+  UserRepository ..> Persistence
+}
+
+package "«subsystem»\nPostgreSQL" {
+  component "SQL\n(JDBC)" as SQL
+}
+
+package "«subsystem»\nFile Storage" {
+  component "Local FS\n(File I/O)" as LocalFS
+}
+
+Persistence --> SQL
+FileStorageService --> LocalFS
+
+WebUI --> Web
+
+note right of Web
+  REST API контроллер.
+  Обрабатывает HTTP-запросы
+  и возвращает JSON-ответы.
+end note
+
+note right of SubmissionService
+  Сервис обработки сдач.
+  Координирует сохранение
+  файлов и обновление статусов.
+end note
+
+note bottom of SQL
+  Реляционная БД
+  PostgreSQL 15+.
+  Хранит labs, submissions, users.
+end note
+
+@enduml
