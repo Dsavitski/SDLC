@@ -368,3 +368,31 @@ LabTracker является самостоятельным демонстрац�
 ### Приложение Б. Макет пользовательского интерфейса
 
 ![Главный экран преподавателя LabTracker](images/Mainwin1.png)
+
+### Приложение В. Use-case диаграмма
+
+![Главный экран преподавателя LabTracker](images/use-case-diagram.png)
+
+### Приложение Г. Диаграмма состояний
+
+![Главный экран преподавателя LabTracker](images/state-diagram.png)
+
+### Приложение Д. Диаграмма последовательности
+
+![Главный экран преподавателя LabTracker](images/sequence-diagram.png)
+
+### Приложение E. Диаграмма активности
+
+![Главный экран преподавателя LabTracker](images/activity-diagram-student.png)
+
+### Приложение Ж. Диаграмма классов
+
+![Главный экран преподавателя LabTracker](images/class-diagram.png)
+
+### Приложение И. Диаграмма компонентов
+
+![Главный экран преподавателя LabTracker](images/component-diagram.png)
+
+### Приложение K. Диаграмма развертывания
+
+![Главный экран преподавателя LabTracker](images/deployment-diagram.png)
