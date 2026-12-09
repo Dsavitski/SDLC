@@ -85,6 +85,7 @@ LabTracker версии 1.1 — веб-приложение для контро�
 | Spring Boot | Фреймворк для создания Java-приложений |
 | PostgreSQL | Реляционная система управления базами данных |
 | Версионность сдач | Хранение истории всех попыток сдачи лабораторной работы |
+| UML | Unified Modeling Language — унифицированный язык моделирования |
 
 ### 1.4 Ссылки
 
@@ -92,8 +93,15 @@ LabTracker версии 1.1 — веб-приложение для контро�
 |---|---|---|
 | Концепция LabTracker, предоставленная автором | Назначение и основные возможности | Основной источник |
 | Диаграмма компонентов LabTracker, предоставленная автором | Компоненты и связи системы | Основной источник |
-| SDD LabTracker v1.1 | Архитектура и проектные решения | Нормативный |
+| SDD LabTracker v1.2 | Архитектура и проектные решения | Нормативный |
 | ADR LabTracker | Архитектурные решения | Нормативный |
+| docs/use-case-diagram.puml | Диаграмма вариантов использования | Нормативный |
+| docs/activity-diagram-student.puml | Диаграмма активности (загрузка отчёта) | Нормативный |
+| docs/state-diagram.puml | Диаграмма состояний сущности Submission | Нормативный |
+| docs/sequence-diagram.puml | Диаграмма последовательности (4 сценария) | Нормативный |
+| docs/class-diagram.puml | Диаграмма классов | Нормативный |
+| docs/component-diagram.puml | Диаграмма компонентов | Нормативный |
+| docs/deployment-diagram.puml | Диаграмма развёртывания | Нормативный |
 | Документация Java / Spring Boot / PostgreSQL | Справка по технологиям | Справочный |
 
 Версии Java, Spring Boot и PostgreSQL должны быть зафиксированы в проектной документации перед выпуском итоговой сборки.
@@ -369,30 +377,34 @@ LabTracker является самостоятельным демонстрац�
 
 ![Главный экран преподавателя LabTracker](images/Mainwin1.png)
 
-### Приложение В. Use-case диаграмма
+### Приложение В. Диаграмма вариантов использования
 
-![Главный экран преподавателя LabTracker](images/use-case-diagram.png)
+![Диаграмма вариантов использования LabTracker](images/useCase-diagram.png)
 
 ### Приложение Г. Диаграмма состояний
 
-![Главный экран преподавателя LabTracker](images/state-diagram.png)
+![Диаграмма состояний сущности Submission](images/state-diagram.png)
+
 
 ### Приложение Д. Диаграмма последовательности
 
-![Главный экран преподавателя LabTracker](images/sequence-diagram.png)
+![Диаграмма последовательности — Сценарий 1](images/seq-diagram.png)
+
 
 ### Приложение E. Диаграмма активности
 
-![Главный экран преподавателя LabTracker](images/activity-diagram-student.png)
+![Диаграмма активности — Загрузка отчёта студентом](images/activity-diagram-student.png)
+
 
 ### Приложение Ж. Диаграмма классов
 
-![Главный экран преподавателя LabTracker](images/class-diagram.png)
+![Диаграмма классов системы LabTracker](images/class-diagram.png)
 
 ### Приложение И. Диаграмма компонентов
 
-![Главный экран преподавателя LabTracker](images/component-diagram.png)
+![Диаграмма компонентов системы LabTracker](images/component-diagram.png)
 
-### Приложение K. Диаграмма развертывания
+### Приложение K. Диаграмма развёртывания
 
-![Главный экран преподавателя LabTracker](images/deployment-diagram.png)
+![Диаграмма развёртывания системы LabTracker](images/deployment-diagram.png)
+
