@@ -1,99 +1,76 @@
 @startuml
-title Диаграмма компонентов системы LabTracker (исправленная)
+title Диаграмма компонентов — LabTracker
 
-skinparam componentStyle rectangle
-skinparam packageStyle rectangle
+skinparam componentStyle uml2
+skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 12
 
-actor "Web UI\n(HTTPS)" as WebUI
-
-package "«subsystem»\nLabTracker" {
-
-  component "Web\n(Rest API)" as Web
-
-  interface "ILabService" as ILabService
-  interface "ISubmissionService" as ISubmissionService
-  interface "IDeadlineIndicator" as IDeadlineIndicator
-  interface "IUserService" as IUserService
-
-  component "LabService\n(Spring Service)" as LabService
-  component "SubmissionService\n(Spring Service)" as SubmissionService
-  component "DeadlineIndicator\n(Spring Component)" as DeadlineIndicator
-  component "UserService\n(Spring Service)" as UserService
-
-  interface "ILabRepository" as ILabRepository
-  interface "ISubmissionRepository" as ISubmissionRepository
-  interface "IUserRepository" as IUserRepository
-  interface "IFileStorage" as IFileStorage
-
-  component "LabRepository\n(Spring Data JPA)" as LabRepository
-  component "SubmissionRepository\n(Spring Data JPA)" as SubmissionRepository
-  component "UserRepository\n(Spring Data JPA)" as UserRepository
-  component "FileStorageService\n(Spring Service)" as FileStorageService
-
-  component "Persistence\n(Spring Data JPA)" as Persistence
-  Web ..> ILabService
-  Web ..> ISubmissionService
-  Web ..> IDeadlineIndicator
-  Web ..> IUserService
-
-  ILabService -- LabService
-  ISubmissionService -- SubmissionService
-  IDeadlineIndicator -- DeadlineIndicator
-  IUserService -- UserService
-
-  LabService ..> ILabRepository
-  SubmissionService ..> ISubmissionRepository
-  SubmissionService ..> IFileStorage
-  UserService ..> IUserRepository
-  DeadlineIndicator ..> ILabRepository
-
-  ILabRepository -- LabRepository
-  ISubmissionRepository -- SubmissionRepository
-  IUserRepository -- UserRepository
-  IFileStorage -- FileStorageService
-
-  LabRepository ..> Persistence
-  SubmissionRepository ..> Persistence
-  UserRepository ..> Persistence
-  FileStorageService ..> Persistence
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontStyle bold
 }
 
-package "«subsystem»\nPostgreSQL" {
-  component "SQL\n(JDBC)" as SQL
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
 }
 
-package "«subsystem»\nFile Storage" {
-  component "Local FS\n(File I/O)" as LocalFS
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
 }
 
-WebUI --> Web
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
 
-Persistence --> SQL
+left to right direction
 
-FileStorageService --> LocalFS
+package "<<subsystem>>\nКлиентская часть (WebUI)" as Client {
+  [**:Student UI**\nпросмотр ЛР\nи сдача отчётов] as StudentUI
+  [**:Teacher UI**\nуправление ЛР\nи проверка работ] as TeacherUI
+  [**:Analytics UI**\nдашборд и уведомления\nо дедлайнах] as AnalyticsUI
+}
 
-note right of Web
-  REST API контроллер.
-  Обрабатывает HTTP-запросы
-  и возвращает JSON-ответы.
-end note
+package "<<subsystem>>\nСерверная часть (Spring Boot)" as Server {
+  [**:Submission API**\nREST-контроллер сдач] as SubmissionAPI
+  [**:Lab API**\nREST-контроллер ЛР] as LabAPI
+  [**:Analytics API**\nREST-контроллер\nаналитики] as AnalyticsAPI
+}
 
-note right of SubmissionService
-  Сервис обработки сдач.
-  Координирует сохранение
-  файлов и обновление статусов.
-end note
+database "<<database>>\nPostgreSQL" as DB {
+}
 
-note right of UserService
-  Сервис управления пользователями.
-  Проверка ролей, получение
-  информации о студентах.
-end note
+component "<<storage>>\nФайловое хранилище\n(/uploads)" as FileStorage
 
-note bottom of SQL
-  Реляционная БД
-  PostgreSQL 15+.
-  Хранит labs, submissions, users.
-end note
+interface "UI студента" as IStudentUI
+interface "UI преподавателя" as ITeacherUI
+interface "UI аналитики" as IAnalyticsUI
+
+IStudentUI -- StudentUI
+ITeacherUI -- TeacherUI
+IAnalyticsUI -- AnalyticsUI
+
+StudentUI ..> SubmissionAPI : POST /api/submissions,\nGET /api/labs
+TeacherUI ..> LabAPI : POST /api/labs,\nPUT /api/submissions/{id}
+AnalyticsUI ..> AnalyticsAPI : GET /api/analytics,\nGET /api/notifications
+
+SubmissionAPI ..> DB : SQL
+LabAPI ..> DB : SQL
+AnalyticsAPI ..> DB : SQL
+
+SubmissionAPI ..> FileStorage : File I/O
+AnalyticsAPI ..> FileStorage : File I/O
+
+legend right
+  **Обозначения:**
+  [<font size=10><b>[ ]</b></font>] — компонент / подсистема
+  ( ) — интерфейс
+  ..> — зависимость / вызов API
+endlegend
 
 @enduml

@@ -1,93 +1,76 @@
 @startuml
-title Диаграмма развёртывания LabTracker
+title Диаграмма развёртывания — LabTracker
 
-skinparam componentStyle rectangle
-skinparam packageStyle rectangle
+skinparam componentStyle uml2
+skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 12
 
-' Устройство - сервер
-node "«device»\nServer (Linux)" as Server {
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
 
-  ' Execution Environment - Nginx
-  node "«executionEnvironment»\nNginx" as Nginx {
-    file "nginx.conf" as NginxConf
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+
+skinparam folder {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+
+skinparam file {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+
+left to right direction
+
+node "<<device>>\nПК клиента" as ClientPC {
+  node "<<executionEnvironment>>\nБраузер" as Browser {
+    artifact "<<artifact>>\nВеб-интерфейс\n(HTML5 / CSS3 / JS)" as WebUIArtifact
   }
+}
 
-  ' Execution Environment - JVM
-  node "«executionEnvironment»\nJVM (Java 17)" as JVM {
-
-    ' Артефакт - Spring Boot приложение
-    artifact "labtracker.jar" as LabTrackerJar {
-
-      ' Внутренняя структура JAR
-      folder "BOOT-INF" {
-
-        folder "lib" {
-          file "spring-boot-starter-web.jar" as SpringWeb
-          file "spring-boot-starter-data-jpa.jar" as SpringJPA
-          file "spring-boot-starter-validation.jar" as SpringValidation
-          file "postgresql-42.7.0.jar" as PostgresDriver
-          file "hibernate-core.jar" as Hibernate
-        }
-
-        file "application.properties" as AppConfig
+node "<<node>>\nСервер (Linux / localhost)" as ServerNode {
+  node "<<executionEnvironment>>\nJVM (Java 17+)" as JVM {
+    artifact "<<artifact>>\nlabtracker-1.2.jar" as JarArtifact {
+      folder "config/" as ConfigFolder {
+        file "<<file>>\napplication.properties" as AppProps
+      }
+      folder "BOOT-INF/classes/" as ClassesFolder {
+        artifact "<<artifact>>\nSpring Boot (LabTracker)" as SpringApp
       }
     }
   }
 
-  ' Execution Environment - PostgreSQL
-  node "«executionEnvironment»\nPostgreSQL" as PostgreSQL {
-    database "labtracker_db" as LabTrackerDB
+  node "<<executionEnvironment>>\nPostgreSQL (порт 5432)" as PostgresEnv {
+    artifact "<<artifact>>\nlabtracker_db" as DbArtifact
   }
 
-  ' Файловое хранилище
-  folder "/var/labtracker/uploads" as FileStorage {
-    folder "reports" as ReportsFolder
+  node "<<executionEnvironment>>\nФайловое хранилище" as StorageEnv {
+    folder "uploads/" as UploadsFolder {
+      artifact "<<artifact>>\nОтчёты студентов\n(PDF/DOCX, до 10 МБ)" as UploadsArtifact
+    }
   }
 }
 
-' Связи между элементами
-Nginx --> JVM : HTTP (localhost:8080)
-JVM --> PostgreSQL : JDBC (TCP 5432)
-JVM --> FileStorage : Local FS
+component "<<component>>\nКлиентская часть (WebUI)" as ClientComp
+component "<<component>>\nСерверная часть (Spring Boot)" as ServerComp
 
-' Манифестации компонентов
-SpringJPA ..> LabTrackerDB : «manifest»
-SpringWeb ..> LabTrackerDB : «manifest»
-PostgresDriver ..> LabTrackerDB : «manifest»
+Browser --> JVM : HTTP (:8080)
+JVM --> PostgresEnv : JDBC, 5432
+JVM --> StorageEnv : File I/O (/uploads)
 
-' Внешние компоненты
-component "LabController" as LabController
-component "SubmissionService" as SubmissionService
-component "FileStorageService" as FileStorageService
-
-interface "IRestAPI" as IRestAPI
-interface "ISubmissionService" as ISubmissionService
-interface "IFileStorage" as IFileStorage
-
-LabController -down-> IRestAPI
-SubmissionService -down-> ISubmissionService
-FileStorageService -down-> IFileStorage
-
-SpringWeb ..> IRestAPI : «manifest»
-SpringJPA ..> ISubmissionService : «manifest»
-SpringWeb ..> IFileStorage : «manifest»
-
-note right of LabTrackerJar
-  Spring Boot 3.2.0
-  Java 17
-  REST API приложение
-end note
-
-note bottom of PostgreSQL
-  PostgreSQL 15+
-  База данных labtracker_db
-  Таблицы: labs, submissions, users
-end note
-
-note right of FileStorage
-  Локальное файловое хранилище
-  для загруженных отчётов
-  студентов (PDF/DOCX)
-end note
+WebUIArtifact ..> ClientComp : <<manifest>>
+SpringApp ..> ServerComp : <<manifest>>
 
 @enduml
