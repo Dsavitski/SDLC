@@ -1,5 +1,5 @@
 @startuml
-title Диаграмма компонентов LabTracker
+title Диаграмма компонентов системы LabTracker (исправленная)
 
 skinparam componentStyle rectangle
 skinparam packageStyle rectangle
@@ -12,43 +12,50 @@ package "«subsystem»\nLabTracker" {
 
   interface "ILabService" as ILabService
   interface "ISubmissionService" as ISubmissionService
-  interface "IFileStorage" as IFileStorage
   interface "IDeadlineIndicator" as IDeadlineIndicator
+  interface "IUserService" as IUserService
 
   component "LabService\n(Spring Service)" as LabService
   component "SubmissionService\n(Spring Service)" as SubmissionService
-  component "FileStorageService\n(Spring Service)" as FileStorageService
   component "DeadlineIndicator\n(Spring Component)" as DeadlineIndicator
+  component "UserService\n(Spring Service)" as UserService
 
   interface "ILabRepository" as ILabRepository
   interface "ISubmissionRepository" as ISubmissionRepository
+  interface "IUserRepository" as IUserRepository
+  interface "IFileStorage" as IFileStorage
 
   component "LabRepository\n(Spring Data JPA)" as LabRepository
   component "SubmissionRepository\n(Spring Data JPA)" as SubmissionRepository
   component "UserRepository\n(Spring Data JPA)" as UserRepository
+  component "FileStorageService\n(Spring Service)" as FileStorageService
 
   component "Persistence\n(Spring Data JPA)" as Persistence
-
   Web ..> ILabService
   Web ..> ISubmissionService
-  Web ..> IFileStorage
   Web ..> IDeadlineIndicator
+  Web ..> IUserService
 
   ILabService -- LabService
   ISubmissionService -- SubmissionService
-  IFileStorage -- FileStorageService
   IDeadlineIndicator -- DeadlineIndicator
+  IUserService -- UserService
 
   LabService ..> ILabRepository
   SubmissionService ..> ISubmissionRepository
   SubmissionService ..> IFileStorage
+  UserService ..> IUserRepository
+  DeadlineIndicator ..> ILabRepository
 
   ILabRepository -- LabRepository
   ISubmissionRepository -- SubmissionRepository
+  IUserRepository -- UserRepository
+  IFileStorage -- FileStorageService
 
   LabRepository ..> Persistence
   SubmissionRepository ..> Persistence
   UserRepository ..> Persistence
+  FileStorageService ..> Persistence
 }
 
 package "«subsystem»\nPostgreSQL" {
@@ -59,10 +66,11 @@ package "«subsystem»\nFile Storage" {
   component "Local FS\n(File I/O)" as LocalFS
 }
 
-Persistence --> SQL
-FileStorageService --> LocalFS
-
 WebUI --> Web
+
+Persistence --> SQL
+
+FileStorageService --> LocalFS
 
 note right of Web
   REST API контроллер.
@@ -74,6 +82,12 @@ note right of SubmissionService
   Сервис обработки сдач.
   Координирует сохранение
   файлов и обновление статусов.
+end note
+
+note right of UserService
+  Сервис управления пользователями.
+  Проверка ролей, получение
+  информации о студентах.
 end note
 
 note bottom of SQL

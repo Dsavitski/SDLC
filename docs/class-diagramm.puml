@@ -148,14 +148,19 @@ package "com.labtracker.controller" {
   }
 }
 
-Lab "1" --> "0..*" Submission : содержит
+
+Lab "1" *-- "0..*" Submission : содержит
+
+
 User "1" --> "0..*" Submission : загружает
+
 
 LabController --> LabService : использует
 SubmissionController --> SubmissionService : использует
 LabService --> LabRepository : использует
 SubmissionService --> SubmissionRepository : использует
 SubmissionService --> FileStorageService : использует
+
 
 LabDto ..> Lab : преобразуется в
 SubmissionDto ..> Submission : преобразуется в
